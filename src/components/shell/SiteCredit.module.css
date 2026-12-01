@@ -1,0 +1,43 @@
+/* A full-width band in the darker tan of the scatter section and rail above it. */
+.root {
+  width: 100%;
+  background: var(--ft-tan-alt);
+}
+
+/* Same width and gutters as the page, so the credit lines up with the
+   content above it. */
+.inner {
+  display: flex;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding: var(--space-3) clamp(var(--space-5), 5vw, 5rem) var(--space-5);
+}
+
+/* Quiet: meta-sized, in the lightest grey, with no underline until hovered. */
+.link {
+  font-family: var(--font-display);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--rule-faint);
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--text-muted);
+  text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+  .inner {
+    padding-inline: var(--space-4);
+  }
+}
+
+@media print {
+  .root {
+    display: none;
+  }
+}

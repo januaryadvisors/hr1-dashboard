@@ -25,6 +25,14 @@ import styles from './charts.module.css';
  * @property {number} weight - Drives radius.
  */
 
+/**
+ * Pixels from the chart's left edge to its y axis (the rotated axis name and
+ * the tick values sit in this margin), and from the plot's right edge to the
+ * chart's. Exported so the panel can set the title and key to the plot's width.
+ */
+export const PLOT_LEFT = 76;
+export const PLOT_RIGHT = 18;
+
 /** Value at quantile `p` of an ascending array. */
 const quantile = (sorted, p) => sorted[Math.round((sorted.length - 1) * p)];
 
@@ -49,17 +57,34 @@ function pivotScale(lo, mid, hi, r0, r1) {
  * @property {(w: number) => number} r
  */
 
-/** Base cloud. Depends only on the data and the scales, never on hover state. */
-const Points = memo(function Points({ points, scales }) {
+/**
+ * Whether a point lies in the preset's concern corner ("hi-lo" and the like),
+ * by the same split the tint is drawn from, so a coloured dot and the tinted
+ * box it sits in cannot disagree.
+ */
+function inCorner(split, corner) {
+  if (!corner) return () => false;
+  const [xSide, ySide] = corner.split('-');
+  return (p) => split.isHiX(p) === (xSide === 'hi') && split.isHiY(p) === (ySide === 'hi');
+}
+
+/**
+ * Base cloud. Depends only on the data and the scales, never on hover state.
+ * The concern corner's counties are drawn last, so the coloured ones are never
+ * buried under a grey neighbour.
+ */
+const Points = memo(function Points({ points, scales, split, concernCorner }) {
+  const isConcern = inCorner(split, concernCorner);
+  const ordered = [...points.filter((p) => !isConcern(p)), ...points.filter(isConcern)];
   return (
     <g>
-      {points.map((p) => (
+      {ordered.map((p) => (
         <circle
           key={p.geoid}
           cx={scales.x(p.x)}
           cy={scales.y(p.y)}
           r={scales.r(p.weight)}
-          className={styles.point}
+          className={isConcern(p) ? styles.pointConcern : styles.point}
         />
       ))}
     </g>
@@ -73,7 +98,7 @@ export function ScatterChart({
   hovered,
   onHover,
   xLabel = 'Vulnerability percentile →',
-  yLabel = 'Sites per 10k',
+  yLabel = 'Sites per 10k →',
   xFormat = String,
   yFormat = String,
   quadrants = [],
@@ -85,7 +110,7 @@ export function ScatterChart({
    * Top: the "Texas median" label over the vertical crosshair. Bottom: the x
    * tick values and, under them, the x-axis name.
    */
-  const M = { top: 32, right: 18, bottom: 48, left: 76 };
+  const M = { top: 32, right: PLOT_RIGHT, bottom: 48, left: PLOT_LEFT };
   /** Inset from the axis lines, so a county clamped to an end is not drawn on the axis. */
   const INSET = 10;
   /**
@@ -221,6 +246,8 @@ export function ScatterChart({
     };
   });
 
+  const concernCorner = quadrants.find((q) => q.concern)?.corner;
+
   const byGeoid = (id) =>
     id ? points.find((p) => p.geoid === id) : undefined;
 
@@ -232,7 +259,7 @@ export function ScatterChart({
       className={styles.svg}
       viewBox={`0 0 ${W} ${height}`}
       role="img"
-      aria-label={`${yLabel} against ${xLabel.replace(/\s*→$/, '')}, ${points.length} counties`}
+      aria-label={`${yLabel.replace(/\s*→$/, '')} against ${xLabel.replace(/\s*→$/, '')}, ${points.length} counties`}
       onMouseLeave={() => onHover?.(null)}
     >
       {/*
@@ -301,7 +328,7 @@ export function ScatterChart({
         className={styles.zeroLine}
       />
 
-      <Points points={points} scales={scales} />
+      <Points points={points} scales={scales} split={split} concernCorner={concernCorner} />
 
       {/* Interaction targets, kept separate so the painted cloud stays memoised. */}
       <g>
@@ -388,7 +415,7 @@ export function ScatterChart({
 
       {/* Names the crosshair, so "the middle of the chart" reads as the Texas
           median rather than as an arbitrary line. */}
-      <text x={scales.x(mx)} y={M.top - 9} textAnchor="middle" className={styles.medianLabel}>
+      <text x={scales.x(mx)} y={M.top - 9} textAnchor="middle" className={styles.scatterMedianLabel}>
         Texas median
       </text>
 

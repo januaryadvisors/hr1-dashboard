@@ -9,7 +9,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '../../lib/cx';
-import { fmtDelta, fmtMonthBody, fmtMonthFull, fmtMonthTick } from '../../lib/format';
+import { fmtDelta, fmtMonthBody, fmtMonthTick } from '../../lib/format';
+import { heroCopy } from '../../lib/heroCopy';
 import { headerHeight } from '../../lib/layout';
 import { FunderLogo } from '../shell/FunderLogo';
 import { BrushChart } from './BrushChart';
@@ -54,15 +55,18 @@ function DownloadIcon() {
  *   change: number,
  *   window: [string, string],
  *   policyStart: string,
+ *   latest: string,
  *   brushProps: object,
  *   stats: object[],
  *   onDownload: () => void,
  * }} props
  *   `change`: statewide enrollment change over `window`, the window on screen (live while dragging).
+ *   `latest`: the newest month of data, so the words know whether the period runs to "now".
  */
-export function HeroBand({ change, window: [from, to], policyStart, brushProps, stats, onDownload }) {
+export function HeroBand({ change, window: [from, to], policyStart, latest, brushProps, stats, onDownload }) {
   const brushRef = useRef(null);
   const headerSlot = useHeaderPeriodSlot(brushRef);
+  const { phrase, body } = heroCopy({ change, from, to, policyStart, latest });
 
   return (
     <section className={styles.band}>
@@ -70,15 +74,10 @@ export function HeroBand({ change, window: [from, to], policyStart, brushProps, 
         <div className={styles.main}>
           <div className={styles.numberRow}>
             <span className={cx(styles.number, 'tabular')}>{fmtDelta(change)}</span>
-            <span className={styles.phrase}>
-              fewer Texans on SNAP than in {fmtMonthFull(from)}
-              {from === policyStart && ', when H.R. 1 was signed'}
-            </span>
+            <span className={styles.phrase}>{phrase}</span>
           </div>
 
-          <p className={styles.body}>
-            Losses began three months after signing and broke sharply in November 2025.
-          </p>
+          <p className={styles.body}>{body}</p>
           <div className={styles.bodyRow}>
             <button
               type="button"

@@ -71,7 +71,7 @@ export function CapacitySection({ id, counties, byGeoid, i0, i1, window, childSe
   return (
     <Section
       title="Where need meets capacity"
-      subtitle="Each dot is a county, sized by enrollment. Pick a comparison, then hover a dot or search for a county."
+      subtitle="Each dot is a county, sized by population. Pick a comparison, then hover a dot or search for a county."
       tone="alt"
       id={id}
     >
@@ -94,7 +94,8 @@ export function CapacitySection({ id, counties, byGeoid, i0, i1, window, childSe
                 hovered={focus}
                 onHover={setFocus}
                 xLabel={`${xMetric.axis} →`}
-                yLabel={yMetric.axis}
+                // Rotated a quarter turn, the y name's → points up: higher is up.
+                yLabel={`${yMetric.axis} →`}
                 xFormat={xMetric.format}
                 yFormat={yMetric.format}
                 quadrants={preset.quadrants}

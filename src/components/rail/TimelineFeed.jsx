@@ -86,15 +86,17 @@ export function TimelineFeed({ content, window: win }) {
   return (
     <div className={styles.root}>
       <div className={styles.feedWrap}>
-        <h3 className={styles.feedTitle}>Policy updates</h3>
-        <a
-          className={styles.sourceLink}
-          href={SOURCE_URL}
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          HHSC source ↗
-        </a>
+        <div className={styles.feedHead}>
+          <h3 className={styles.feedTitle}>Policy updates</h3>
+          <a
+            className={styles.sourceLink}
+            href={SOURCE_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            HHSC source ↗
+          </a>
+        </div>
 
         {content.feed.length > 0 && (
           <div className={styles.filters} role="group" aria-label="Filter policy updates">
@@ -102,7 +104,7 @@ export function TimelineFeed({ content, window: win }) {
               <button
                 key={f.key}
                 type="button"
-                className={cx('pill pill-xs pill-faint', filter === f.key && 'pill-on')}
+                className={cx('pill pill-sm', filter === f.key && 'pill-on')}
                 aria-pressed={filter === f.key}
                 title={f.title}
                 onClick={() => setFilter(f.key)}
@@ -146,6 +148,9 @@ export function TimelineFeed({ content, window: win }) {
                               // The visible title is short; spell it out for screen readers.
                               title={item.body}
                             >
+                              {/* What changed leads; the bulletin number is the
+                                  reference under it. */}
+                              <span className={styles.itemBody}>{item.body}</span>
                               <span className={styles.itemTitle}>
                                 {item.title}
                                 {isRevision && <span className={styles.tag}>revision</span>}
@@ -153,12 +158,11 @@ export function TimelineFeed({ content, window: win }) {
                                   ↗
                                 </span>
                               </span>
-                              <span className={styles.itemBody}>{item.body}</span>
                             </a>
                           ) : (
                             <div title={item.body}>
-                              <span className={styles.itemTitle}>{item.title}</span>
                               <span className={styles.itemBody}>{item.body}</span>
+                              <span className={styles.itemTitle}>{item.title}</span>
                             </div>
                           )}
                         </div>

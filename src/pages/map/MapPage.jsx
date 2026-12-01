@@ -20,6 +20,7 @@ import { CapacitySection } from '../../components/charts/CapacitySection';
 import { TimelineFeed } from '../../components/rail/TimelineFeed';
 import { Callout } from '../../components/shell/Callout';
 import { JumpMenu } from '../../components/shell/JumpMenu';
+import { SiteCredit } from '../../components/shell/SiteCredit';
 import { StoryExits } from '../../components/shell/StoryExits';
 import { ChapterNav } from '../../components/story/ChapterNav';
 import { StepCaption } from '../../components/story/StepCaption';
@@ -266,6 +267,7 @@ export default function MapPage() {
         change={shownChange}
         window={shownWindow}
         policyStart={statewide.meta.policy_start}
+        latest={statewide.meta.latest}
         brushProps={brushProps}
         stats={heroStats}
         onDownload={() => downloadSelection(data, state)}
@@ -429,6 +431,8 @@ export default function MapPage() {
           </div>
         </aside>
       </div>
+
+      <SiteCredit />
 
       <StoryExits onTop={() => scrollToY(0)} onSkip={jumpPastStory} visible={region === 'in' && !phoneStory} />
 
