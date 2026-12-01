@@ -32,7 +32,7 @@
   align-items: end;
   /* A rule under the controls, dividing them from the chart's title. */
   padding-bottom: var(--space-5);
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px dashed var(--hairline);
 }
 
 .field {
