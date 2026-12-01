@@ -77,6 +77,7 @@ export function ScatterPanel({ counties, presets, preset, onChangePreset, x, ctx
   );
 }
 
+
 /**
  * The chart's key, over a rule that separates the controls from the chart: the
  * concern corner's colour, everyone else's, and what a dot's size means.

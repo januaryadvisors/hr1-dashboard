@@ -34,7 +34,36 @@ import { domainByKey, SCORED_INFRA } from './layers';
  *   corner would be asserting a reading the axes do not support, so it is
  *   hidden. See ScatterChart.
  * @property {ViewKey[]} views
+ * @property {MetricSource[]} sources - Where the numbers come from, printed under the scatter.
  */
+
+/**
+ * @typedef {Object} MetricSource
+ * @property {string} label
+ * @property {string} [href] - Only where the source has a public page.
+ */
+
+/**
+ * The scatter's sources, named after statewide.json meta.sources (written by
+ * scripts/build-county-data.mjs). A metric lists the source of its own figure;
+ * the population denominator behind a per-resident rate is left off, so the
+ * line under the chart stays short.
+ */
+const SRC = {
+  hhsc: {
+    label: 'Texas HHSC SNAP statistics',
+    href: 'https://www.hhs.texas.gov/about/records-statistics/data-statistics/supplemental-nutritional-assistance-program-snap-statistics',
+  },
+  population: { label: 'Texas Demographic Center 2026 population projections' },
+  index: { label: 'Feeding Texas H.R. 1 vulnerability index' },
+  exposure: { label: 'H.R. 1 work-requirement exposure model (PUMS-modelled)' },
+  cmsOep: {
+    label: 'CMS Marketplace Open Enrollment county file, 2026',
+    href: 'https://www.cms.gov/data-research/statistics-trends-and-reports/marketplace-products',
+  },
+  navigators: { label: 'CMS Navigators' },
+  cpp: { label: 'HHSC Community Partners' },
+};
 
 /** Offered on every view. */
 const ALL = ['loss', 'work', 'vulnerability', 'children', 'aca'];
@@ -69,6 +98,7 @@ function domainMetric(key, views) {
     value: (c) => num(c[`${key}_score`]),
     direction: 'worse-high',
     views,
+    sources: [SRC.index],
   };
 }
 
@@ -84,6 +114,7 @@ export const METRICS = [
     // Signed, and a loss is negative — so LOW is worse here, not high.
     direction: 'better-high',
     views: ALL,
+    sources: [SRC.hhsc],
   },
   {
     /*
@@ -104,6 +135,7 @@ export const METRICS = [
     value: (c, ctx) => lossShare(ends(c.snap_enrolled, ctx)),
     direction: 'worse-high',
     views: ALL,
+    sources: [SRC.hhsc],
   },
   {
     id: 'loss_people',
@@ -114,6 +146,7 @@ export const METRICS = [
     value: (c, ctx) => lostCount(ends(c.snap_enrolled, ctx)),
     direction: 'worse-high',
     views: ALL,
+    sources: [SRC.hhsc],
   },
   {
     id: 'caseload_now',
@@ -124,6 +157,7 @@ export const METRICS = [
     value: (c, ctx) => valueAt(c.snap_enrolled, ctx.i1),
     direction: 'neutral',
     views: ALL,
+    sources: [SRC.hhsc],
   },
   {
     id: 'participation',
@@ -137,6 +171,7 @@ export const METRICS = [
     },
     direction: 'neutral',
     views: ALL,
+    sources: [SRC.hhsc],
   },
 
   // ---------------------------------------------------------- ACA Marketplace
@@ -155,6 +190,7 @@ export const METRICS = [
     value: (c) => num(c.aptc_per_1k),
     direction: 'better-high',
     views: ALL,
+    sources: [SRC.cmsOep],
   },
   {
     id: 'aptc_consumers',
@@ -165,6 +201,7 @@ export const METRICS = [
     value: (c) => num(c.aptc_consumers),
     direction: 'neutral',
     views: ALL,
+    sources: [SRC.cmsOep],
   },
 
   // ------------------------------------------------------- work requirements
@@ -177,6 +214,7 @@ export const METRICS = [
     value: (c) => num(c.newly_subject_persons),
     direction: 'worse-high',
     views: ALL,
+    sources: [SRC.exposure],
   },
   {
     id: 'subject_share',
@@ -190,6 +228,7 @@ export const METRICS = [
     },
     direction: 'worse-high',
     views: ['work', 'vulnerability', 'loss'],
+    sources: [SRC.exposure, SRC.hhsc],
   },
   domainMetric('d1', ALL),
   domainMetric('d3', ALL),
@@ -204,6 +243,7 @@ export const METRICS = [
     value: (c, ctx) => changeShare(ends(c.snap_children, ctx)),
     direction: 'better-high',
     views: ALL,
+    sources: [SRC.hhsc],
   },
   {
     /* Same reasoning as loss_share — a share, not a headcount. */
@@ -215,6 +255,7 @@ export const METRICS = [
     value: (c, ctx) => lossShare(ends(c.snap_children, ctx)),
     direction: 'worse-high',
     views: ALL,
+    sources: [SRC.hhsc],
   },
   {
     id: 'child_loss_people',
@@ -225,6 +266,7 @@ export const METRICS = [
     value: (c, ctx) => lostCount(ends(c.snap_children, ctx)),
     direction: 'worse-high',
     views: ALL,
+    sources: [SRC.hhsc],
   },
   {
     id: 'child_now',
@@ -235,6 +277,7 @@ export const METRICS = [
     value: (c, ctx) => valueAt(c.snap_children, ctx.i1),
     direction: 'neutral',
     views: ALL,
+    sources: [SRC.hhsc],
   },
   {
     id: 'child_share',
@@ -249,6 +292,7 @@ export const METRICS = [
     },
     direction: 'neutral',
     views: ['children', 'vulnerability'],
+    sources: [SRC.hhsc],
   },
 
   // ------------------------------------------------------------ vulnerability
@@ -261,6 +305,7 @@ export const METRICS = [
     value: (c) => num(c.vulnerability_score),
     direction: 'worse-high',
     views: ALL,
+    sources: [SRC.index],
   },
   {
     id: 'cumulative',
@@ -271,6 +316,7 @@ export const METRICS = [
     value: (c) => num(c.cumulative_impact),
     direction: 'worse-high',
     views: ['vulnerability'],
+    sources: [SRC.index],
   },
   domainMetric('d2', ['vulnerability']),
   domainMetric('d4', ['vulnerability', 'children']),
@@ -291,6 +337,7 @@ export const METRICS = [
     value: (c) => (c.pop <= 0 ? null : (sites(c) / c.pop) * 10000),
     direction: 'better-high',
     views: ALL,
+    sources: [SRC.navigators, SRC.cpp],
   },
   {
     id: 'sites_total',
@@ -301,6 +348,7 @@ export const METRICS = [
     value: (c) => sites(c),
     direction: 'better-high',
     views: ALL,
+    sources: [SRC.navigators, SRC.cpp],
   },
   {
     id: 'navigators',
@@ -311,6 +359,7 @@ export const METRICS = [
     value: (c) => num(c.infra.cms_navigator),
     direction: 'better-high',
     views: ALL,
+    sources: [SRC.navigators],
   },
 
   // ------------------------------------------------------------------ context
@@ -323,6 +372,7 @@ export const METRICS = [
     value: (c) => num(c.pop),
     direction: 'neutral',
     views: ALL,
+    sources: [SRC.population],
   },
 ];
 

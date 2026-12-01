@@ -41,7 +41,14 @@ export function ExposureBars({ rows }) {
     <div className={styles.root}>
       {rows.map((r) => (
         <div key={r.label} className={styles.row}>
-          <span className={styles.label}>{r.label}</span>
+          <span className={styles.label}>
+            {r.label}
+            {r.modelled && (
+              <abbr className={styles.modelled} title="PUMS-modelled estimate, not a lookup">
+                †
+              </abbr>
+            )}
+          </span>
           <span className={styles.track}>
             <span
               className={cx(styles.bar, styles[r.tone])}
@@ -52,12 +59,6 @@ export function ExposureBars({ rows }) {
           </span>
           <span className={cx(styles.value, 'tabular')}>
             {fmtInt(r.value)}
-            {/* On the number, not the label, so every row stays one line tall. */}
-            {r.modelled && (
-              <abbr className={styles.modelled} title="PUMS-modelled estimate, not a lookup">
-                †
-              </abbr>
-            )}
             {r.share != null && <span className={styles.share}>{fmtPct(r.share, 0)}</span>}
           </span>
         </div>

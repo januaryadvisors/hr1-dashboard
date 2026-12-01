@@ -172,6 +172,8 @@ export const LAYERS = [
   {
     ...domainLayer('d1'),
     countField: 'newly_subject_persons',
+    // PUMS-modelled SNAP recipients the expanded H.R. 1 work requirement newly reaches.
+    countLabel: 'Newly subject to work requirements',
     // 0–500, 500–1,000, 1,000–10,000, 10,000+.
     countBins: [0, 500, 1000, 10000],
   },

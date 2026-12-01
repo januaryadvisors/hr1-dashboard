@@ -1,6 +1,6 @@
 /**
- * The county tooltip's index readouts: one layer's scale, all five on the
- * index view, and the two-axis readout on the bivariate map.
+ * The county tooltip's index readouts: all five on the index view, and the
+ * two-axis readout on the bivariate map.
  */
 import { DOMAINS, layerByKey, SCORE_LAYERS, scoreField } from '../../config/layers';
 import { cx } from '../../lib/cx';
@@ -34,23 +34,6 @@ function IndexScale({ layerKey, value, stats }) {
       median={stats.median[layerKey] ?? 0}
       domain={layerKey === 'composite' ? [0, 4] : [0, 1]}
     />
-  );
-}
-
-/** The mapped layer's own scale, on score layers outside the index view. */
-export function FocusedIndex({ county, layer, stats }) {
-  const l = layerByKey(layer);
-  const value = scoreOf(county, l.key);
-  return (
-    <div className={cx(styles.domain, styles.active)}>
-      <div className={styles.domainHead}>
-        <span className={styles.domainLabel}>
-          {l.key.toUpperCase()} · {l.label}
-        </span>
-        {value == null && <span className={styles.domainUnavailable}>no data</span>}
-      </div>
-      <IndexScale layerKey={l.key} value={value} stats={stats} />
-    </div>
   );
 }
 

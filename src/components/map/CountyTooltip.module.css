@@ -67,37 +67,6 @@
   color: var(--ja-teal-dark);
 }
 
-/* ------------------------------------------------------------ domain rows */
-.domain {
-  margin-bottom: 6px;
-}
-
-.domainHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: 5px;
-}
-
-.domainLabel {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.domainUnavailable {
-  font-size: 11px;
-  color: var(--text-faint);
-}
-
-/* The active layer's row is highlighted, so the map and tooltip agree on what
-   is being shown. */
-.active {
-  margin: 0 -4px 6px;
-  padding: 4px;
-  background: var(--surface-warm);
-  border-radius: var(--radius);
-}
 
 /* All five indexes, one per row. The text column is fixed so every scale on
    the right starts and ends at the same x — they are meant to be compared. */
@@ -144,10 +113,6 @@
 
 .indexRowActive .indexLabel,
 .indexRowActive .indexValue {
-  color: var(--ja-navy);
-}
-
-.active .domainLabel {
   color: var(--ja-navy);
 }
 

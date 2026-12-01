@@ -3,21 +3,20 @@
  * (ViewDef.tooltip):
  *
  *   head      county name and FIPS                    always
- *   focus     the mapped layer's scale                score layers, not the index
  *   index     all five indexes                        Vulnerability index
  *   stats     a row of facts                          always
  *   capacity  the assistance registries as columns    Vulnerability index
  *   chart     caseload line or work-rule bars         per view
  */
 import { useEffect, useMemo } from 'react';
-import { layerBasis, layerByKey, SCORE_LAYERS, scoreField, viewForLayer } from '../../config/layers';
+import { layerByKey, SCORE_LAYERS, scoreField, viewForLayer } from '../../config/layers';
 import { cx } from '../../lib/cx';
 import { fmtInt, fmtMonth } from '../../lib/format';
 import { median } from '../../lib/stats';
 import { ExposureBars } from '../charts/ExposureBars';
 import { Sparkline } from '../charts/Sparkline';
 import { InfraColumnChart, infraMax } from './InfraBars';
-import { BivariateReadout, FocusedIndex, IndexTable } from './TooltipIndex';
+import { BivariateReadout, IndexTable } from './TooltipIndex';
 import { seriesLabels, TooltipStats } from './TooltipStats';
 import { useTooltipPlacement } from './useTooltipPlacement';
 import styles from './CountyTooltip.module.css';
@@ -143,7 +142,6 @@ export function CountyTooltip({
         )}
       </div>
 
-      {layerBasis(layer) === 'score' && !spec.domains && <FocusedIndex county={county} layer={layer} stats={stats} />}
       {spec.domains && <IndexTable county={county} layer={layer} stats={stats} />}
       {values?.secondary && layerByKey(layer).axes && <BivariateReadout county={county} layer={layer} values={values} />}
 
