@@ -53,3 +53,22 @@
     padding-top: var(--space-4);
   }
 }
+
+/* Desktop: one size up, in step with the rest of the hero band. */
+@media (min-width: 900px) {
+  .root {
+    gap: var(--space-6);
+  }
+  .stat + .stat {
+    padding-top: var(--space-6);
+  }
+  .label {
+    font-size: var(--text-base);
+  }
+  .value {
+    font-size: 3.25rem;
+  }
+  .body {
+    font-size: var(--text-md);
+  }
+}

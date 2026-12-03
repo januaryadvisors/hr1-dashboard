@@ -10,8 +10,10 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '../../lib/cx';
 import { fmtDelta, fmtMonthBody, fmtMonthTick } from '../../lib/format';
+import { DESKTOP } from '../../lib/breakpoints';
 import { heroCopy } from '../../lib/heroCopy';
 import { headerHeight } from '../../lib/layout';
+import { useMediaQuery } from '../../lib/useMediaQuery';
 import { FunderLogo } from '../shell/FunderLogo';
 import { BrushChart } from './BrushChart';
 import { HeadlineStats } from './HeadlineStats';
@@ -66,6 +68,8 @@ function DownloadIcon() {
 export function HeroBand({ change, window: [from, to], policyStart, latest, brushProps, stats, onDownload }) {
   const brushRef = useRef(null);
   const headerSlot = useHeaderPeriodSlot(brushRef);
+  // Taller on desktop, where the band has the room (see HeroBand.module.css).
+  const wide = useMediaQuery(DESKTOP);
   const { phrase, body } = heroCopy({ change, from, to, policyStart, latest });
 
   return (
@@ -90,7 +94,7 @@ export function HeroBand({ change, window: [from, to], policyStart, latest, brus
           </div>
 
           <div ref={brushRef}>
-            <BrushChart {...brushProps} height={150} />
+            <BrushChart {...brushProps} height={wide ? 210 : 150} />
           </div>
           {headerSlot &&
             createPortal(

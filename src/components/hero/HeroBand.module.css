@@ -113,6 +113,45 @@
   align-items: flex-end;
 }
 
+/* Desktop: everything one size up, so the band holds the first screen with
+   its content rather than with empty green. The brush grows in HeroBand.jsx.
+   The band is at least 90% of the first screen under the header, content
+   centred. 64px is the header's full (unscrolled) height, fixed rather than
+   var(--header-height) so the band doesn't jump when the header slims.
+   .inner's auto margins would shrink it to its content in a grid, so its
+   width is pinned (max-width still caps it). */
+@media (min-width: 900px) {
+  .band {
+    display: grid;
+    align-content: center;
+    min-height: calc((100svh - 64px) * 0.9);
+  }
+  .inner {
+    width: 100%;
+    padding-block: var(--space-7);
+  }
+  .main {
+    gap: var(--space-5);
+  }
+  .number {
+    font-size: clamp(2.5rem, 13.5cqi, 8.5rem);
+  }
+  .phrase {
+    font-size: 1.875rem;
+  }
+  .body {
+    font-size: var(--text-xl);
+    line-height: 1.5;
+    max-width: 52ch;
+  }
+  .stats {
+    padding-top: var(--space-3);
+  }
+  .partner img {
+    width: 150px;
+  }
+}
+
 @media (max-width: 640px) {
   .inner {
     grid-template-columns: minmax(0, 1fr);
